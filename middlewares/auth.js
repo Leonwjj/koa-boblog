@@ -12,21 +12,35 @@ class Auth {
 
     get m() {
         // token 检测
-        // token 开发者 传递令牌
-        // token body header
-        // HTTP 规定 身份验证机制 HttpBasicAuth
+        // 支持两种方式：
+        // 1. HTTP Basic Auth（兼容旧版）
+        // 2. Authorization: Bearer <token>
         return async (ctx, next) => {
-            const tokenToken = basicAuth(ctx.req)
+            let token
 
-            let errMsg = '无效的token'
-            // 无带token
-            if (!tokenToken || !tokenToken.name) {
-                errMsg = '需要携带token值'
+            // 优先尝试 Authorization: Bearer <token>
+            const authHeader = ctx.request.headers.authorization
+            if (authHeader && authHeader.startsWith('Bearer ')) {
+                token = authHeader.slice(7)
+            } else {
+                // 回退到 Basic Auth
+                const tokenToken = basicAuth(ctx.req)
+                if (!tokenToken || !tokenToken.name) {
+                    const errMsg = '需要携带token值'
+                    throw new global.errs.Forbidden(errMsg)
+                }
+                token = tokenToken.name
+            }
+
+            if (!token) {
+                const errMsg = '需要携带token值'
                 throw new global.errs.Forbidden(errMsg)
             }
 
+            let errMsg = '无效的token'
+
             try {
-                var decode = jwt.verify(tokenToken.name, process.env.SECRET_KEY)
+                var decode = jwt.verify(token, process.env.SECRET_KEY)
             } catch (error) {
                 // token 不合法 过期
                 if (error.name === 'TokenExpiredError') {

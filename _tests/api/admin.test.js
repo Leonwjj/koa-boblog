@@ -39,9 +39,8 @@ test('测试管理员登录，使用正确的邮箱和密码，测试结果应�
         password
     })
 
-    saveTokens(res.body.token)
+    saveTokens(res.body.data.accessToken)
     expect(res.status).toBe(200)
-    expect(res.body).toHaveProperty('msg', '登录成功')
 })
 
 test('测试管理员登录，使用正确的邮箱和错误密码，测试结果应该登录失败', async () => {

@@ -7,6 +7,13 @@ class InitManager {
         InitManager.app = app
         InitManager.initLoadRouters()
         InitManager.loadHttpException()
+        InitManager.initRedis()
+    }
+
+    // 初始化 Redis
+    static initRedis() {
+        const { getRedis } = require('./redis')
+        getRedis() // 触发连接，ioredis 自动连接
     }
 
     // 加载全部路由

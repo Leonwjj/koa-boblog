@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken')
+const crypto = require('crypto')
 
 const findMembers = function (instance, { prefix, specifiedType, filter }) {
     // 递归函数
@@ -28,7 +29,7 @@ const findMembers = function (instance, { prefix, specifiedType, filter }) {
     return _find(instance)
 }
 
-// 颁布令牌
+// 颁布令牌（access token）
 const generateToken = function (uid, scope) {
     const token = jwt.sign(
         {
@@ -37,10 +38,15 @@ const generateToken = function (uid, scope) {
         },
         process.env.SECRET_KEY,
         {
-            expiresIn: process.env.EXPIRES_IN
+            expiresIn: process.env.ACCESS_EXPIRES_IN || '30m'
         }
     )
     return token
+}
+
+// 生成 refresh token（随机字符串，存 Redis）
+const generateRefreshToken = function () {
+    return crypto.randomBytes(32).toString('hex')
 }
 /* 判断是否为对象
  *
@@ -73,6 +79,7 @@ const isArray = arr => {
 module.exports = {
     findMembers,
     generateToken,
+    generateRefreshToken,
     isArray,
     isObject
 }
